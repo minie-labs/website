@@ -11,8 +11,10 @@
   <script>/* the fox dark on a light tab bar, white on a dark one, following the theme as it changes */(function () { var l = document.getElementById("favicon"), m = matchMedia("(prefers-color-scheme: dark)"); function set() { l.href = l.href.replace(/favicon(-dark)?\.png$/, m.matches ? "favicon-dark.png" : "favicon.png") } set(); m.addEventListener("change", set) })()</script>
   <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-  <main class="closing wrap" style="border: 0">
+<body class="not-found">
+  <main class="closing wrap">
+    <img class="app-icon icon-light" src="assets/icon-light.png" alt="">
+    <img class="app-icon icon-dark" src="assets/icon-dark.png" alt="">
     <h2>Nothing here.</h2>
     <p>This page doesn't exist, or has moved.</p>
     <div class="actions"><a class="button" href="./">Mini's home page</a></div>

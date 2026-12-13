@@ -664,6 +664,25 @@ kbd {
   text-align: center;
 }
 
+/* the missing page (404.html): its few lines in the middle of the window, both ways */
+body.not-found {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body.not-found .closing {
+  border: 0;
+  padding: 24px 0;
+}
+/* the app's icon above it, as on the home page, a little smaller */
+body.not-found .app-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 24px;
+}
+
 .closing p {
   margin: 0 auto;
   max-width: 520px;
