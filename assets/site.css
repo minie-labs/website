@@ -102,9 +102,14 @@ img {
   text-decoration: none;
 }
 
-.brand img {
-  width: 24px;
-  height: 24px;
+/* Mini's fox, the whole head, in the text's own colour: dark on the light page, white on the dark */
+.brand .fox {
+  width: 27px;
+  height: 21px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url(fox.svg) center / contain no-repeat;
+  mask: url(fox.svg) center / contain no-repeat;
 }
 
 .bar nav {
