@@ -720,6 +720,46 @@ footer a:hover {
   color: var(--ink);
 }
 
+/* the Mac app is signed and notarized (Mini's release workflow): a quiet seal under the credit line */
+footer .credit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.notarized {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 999px;
+  border: 0.8px solid var(--hairline);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.notarized svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.notarized svg path {
+  fill: var(--ink);
+}
+
+.notarized svg .tick {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* the download choice (assets/download.js): Mini's own card, over a dimmed page */
 
 dialog {
