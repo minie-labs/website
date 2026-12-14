@@ -2,10 +2,11 @@
 The Download buttons (class "download"): the right file of Mini's newest release, from GitHub.
 
 Without this script (or if GitHub can't be reached) a button is a plain link to the releases page. With
-it, a click opens a small card: a row of buttons, one per file that fits (on a Mac, Apple Silicon or
-Intel, since a page can't reliably tell which; on Windows the installer; on Linux the .deb or the .rpm),
-a line on installing, and a link to every download. Elsewhere, the releases page. The newest release is
-the newest full one, or the newest candidate while there's none yet.
+it, a click starts the download of the file that fits, with no card in between: on a Mac the Apple Silicon
+or Intel disk image (told apart by the graphics the browser names, Apple Silicon when it can't tell), on
+Windows the installer, on Linux the .deb. Elsewhere, or with no such file, the releases page. The newest
+release is the newest full one, or the newest candidate while there's none yet. (The card that offered
+every choice, show() below, is kept but no longer opened: cardOnClick.)
 */
 ;(function () {
   const repo = 'minie-labs/mini'
@@ -175,7 +176,36 @@ the newest full one, or the newest candidate while there's none yet.
     })
   }
 
+  // the card on a click (false: the file straight away)
+  const cardOnClick = false
+
+  // an Intel Mac's browser names an Intel or AMD graphics chip; Apple Silicon's, Apple's (Safari says only
+  // "Apple GPU" on either, so Apple Silicon, as most Macs now are)
+  function intelMac () {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl')
+      const info = gl && gl.getExtension('WEBGL_debug_renderer_info')
+      const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''
+      return /Intel|AMD|Radeon|NVIDIA/i.test(name || '')
+    } catch (e) {
+      return false
+    }
+  }
+
+  async function downloadNow (e) {
+    const where = platform()
+    if (!where) return // the releases page, as linked
+    e.preventDefault()
+    const release = await newestRelease()
+    const test = where === 'mac'
+      ? (intelMac() ? /mac-x86\.dmg$/ : /mac-arm64\.dmg$/)
+      : where === 'windows' ? /^mini-[\d.]+(-[\w.]+)?-setup\.exe$/ : /amd64\.deb$/
+    const file = release && asset(release, test)
+    location.href = file ? file.browser_download_url : releasesPage
+  }
+
   async function download (e) {
+    if (!cardOnClick) return downloadNow(e)
     const where = platform()
     if (!where) return // the releases page, as linked
     e.preventDefault()
