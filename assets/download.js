@@ -2,11 +2,11 @@
 The Download buttons (class "download"): the right file of Mini's newest release, from GitHub.
 
 Without this script (or if GitHub can't be reached) a button is a plain link to the releases page. With
-it, a click starts the download of the file that fits, with no card in between: on a Mac the Apple Silicon
-or Intel disk image (told apart by the graphics the browser names, Apple Silicon when it can't tell), on
-Windows the installer, on Linux the .deb. Elsewhere, or with no such file, the releases page. The newest
-release is the newest full one, or the newest candidate while there's none yet. (The card that offered
-every choice, show() below, is kept but no longer opened: cardOnClick.)
+it, a click opens a small card: a row of buttons, one per file that fits (on a Mac, Apple Silicon or
+Intel; on Windows the installer; on Linux the .deb or the .rpm), a line on installing, and a link to every
+download. Choosing a file starts it and closes the card. Elsewhere, the releases page. The newest release
+is the newest full one, or the newest candidate while there's none yet. (With cardOnClick false, a click
+starts the likeliest file straight away instead.)
 */
 ;(function () {
   const repo = 'minie-labs/mini'
@@ -133,6 +133,8 @@ every choice, show() below, is kept but no longer opened: cardOnClick.)
       const a = document.createElement('a')
       a.className = 'button small' + (i === 0 ? '' : ' quiet')
       a.href = c.href
+      // the download starts and the card goes
+      a.addEventListener('click', closeCard)
       a.textContent = c.label
       if (c.detail) {
         const s = document.createElement('span')
@@ -177,7 +179,7 @@ every choice, show() below, is kept but no longer opened: cardOnClick.)
   }
 
   // the card on a click (false: the file straight away)
-  const cardOnClick = false
+  const cardOnClick = true
 
   // an Intel Mac's browser names an Intel or AMD graphics chip; Apple Silicon's, Apple's (Safari says only
   // "Apple GPU" on either, so Apple Silicon, as most Macs now are)
