@@ -720,15 +720,7 @@ footer a:hover {
   color: var(--ink);
 }
 
-/* the Mac app is signed and notarized (Mini's release workflow): a quiet seal at the end of the closing Download button */
-.download-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px 12px;
-}
-
+/* the Mac app is signed and notarized (Mini's release workflow): a quiet seal under the closing Download button's line */
 .notarized {
   display: inline-flex;
   align-items: center;
