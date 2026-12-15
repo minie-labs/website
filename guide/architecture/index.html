@@ -31,8 +31,9 @@
 
   <main>
     <section class="guide-head wrap">
+      <a class="arch-crumb" href="../#building-from-source">The Mini guide <span aria-hidden="true">›</span> For developers</a>
       <h1>Architecture</h1>
-      <p class="lede">How Mini is put together: its processes, where each part starts, its main modules, and how its windows work. For anyone changing Mini or finding their way round its code. Part of <a href="../">the Mini guide</a>.</p>
+      <p class="lede">How Mini is put together: its processes, where each part starts, its main modules and how its windows work.</p>
     </section>
 
     <div class="guide wrap">
@@ -46,22 +47,15 @@
           </label>
           <nav class="toc-list">
             <div class="toc-group"><p>Overview</p>
-            <a href="#processes">The processes</a>
+            <a href="#processes">Processes</a>
             <a href="#entry-points">Entry points</a>
             </div>
-            <div class="toc-group"><p>Modules</p>
-            <a href="#tabs-and-tasks">Tabs and tasks</a>
-            <a href="#browser-ui">Browser UI</a>
-            <a href="#webviews">Webviews</a>
-            <a href="#settings">Settings</a>
-            <a href="#strings">Strings</a>
-            <a href="#suggestions">Suggestions</a>
-            <a href="#places">History and bookmarks</a>
-            <a href="#shortcuts">Keyboard shortcuts</a>
-            </div>
-            <div class="toc-group"><p>The rest</p>
+            <div class="toc-group"><p>Inside</p>
+            <a href="#modules">Modules</a><a class="sub" href="#tabs-and-tasks">Tabs and tasks</a><a class="sub" href="#browser-ui">Browser UI</a><a class="sub" href="#webviews">Webviews</a><a class="sub" href="#settings">Settings</a><a class="sub" href="#strings">Strings</a><a class="sub" href="#suggestions">Suggestions</a><a class="sub" href="#places">History and bookmarks</a><a class="sub" href="#shortcuts">Keyboard shortcuts</a>
             <a href="#windows">Windows</a>
-            <a href="#building">Building and packaging</a>
+            </div>
+            <div class="toc-group"><p>Working on it</p>
+            <a href="#building">Building and releasing</a>
             <a href="#folders">Folders</a>
             <a href="#contributing">Contributing</a>
             </div>
@@ -70,91 +64,188 @@
         </details>
       </aside>
 
-      <article class="doc">
+      <article class="doc arch">
         <section id="processes">
-<h2><a class="anchor" href="#processes" aria-label="Link to this section">#</a>The processes</h2>
-<p>Mini is an <a href="https://www.electronjs.org">Electron</a> app (castLabs' build, for Widevine) and follows Electron's <a href="https://www.electronjs.org/docs/latest/tutorial/process-model">process model</a>. Each window has one renderer for the browser's own UI, and every tab's page runs in a renderer of its own.</p>
-<figure class="diagram"><img src="../../assets/architecture.svg" alt="The main process at the top, connected over IPC to pages (one per tab), the browser UI (one per window), the hidden places window, and the overlays. The browser UI also talks to the places window directly, over a MessagePort." width="880" height="430"></figure>
-<div class="table"><table><thead><tr><th>Process</th><th>What it does</th></tr></thead><tbody>
-<tr><td><strong>Main</strong><br><code>main/</code></td><td>Opens windows, builds the app menu and the touch bar, and owns every page's view. Routes messages between the others, filters network requests for content blocking, handles downloads and permission requests, writes the settings file and checks for updates. It has Node.js and no UI of its own, apart from the overlays below.</td></tr>
-<tr><td><strong>Browser UI</strong><br><code>index.html</code>, <code>js/</code></td><td>One renderer per window. Draws the tab bar, the address field, tasks, the suggestions, the download bar and the rest of the browser around the page. It has full Node.js, so it must never show untrusted content.</td></tr>
-<tr><td><strong>Pages</strong><br><code>js/preload/</code></td><td>Each tab is a sandboxed <code>WebContentsView</code> without Node.js. A preload script (<code>dist/preload.js</code>) runs on each page load: it reads the page's text for history search, checks whether reader view fits, fills passwords and passkeys, runs user scripts and translation, and connects Mini's own pages to the UI.</td></tr>
-<tr><td><strong>Places</strong><br><code>js/places/</code></td><td>A hidden window (<code>placesService.html</code>) the main process starts. It keeps the history and bookmarks database (IndexedDB, through Dexie) and answers searches and tag suggestions. Each window's UI talks to it over a <code>MessagePort</code> (<code>js/places/places.js</code>).</td></tr>
-<tr><td><strong>Overlays</strong><br><code>pages/</code></td><td>Mini's dialogs, tooltips, toasts, find bar, link status, Split View's controls and the swipe disc. Each is one of Mini's own pages in a see-through view laid over the window, so it can sit above the page. <code>main/miniDialog.js</code> makes them.</td></tr>
-</tbody></table></div>
-<p>They all talk over <a href="https://www.electronjs.org/docs/latest/tutorial/ipc">IPC</a>. The UI and the pages never talk directly: the main process passes messages between them. An address typed in the UI goes through the main process to the page, and the page's title comes back the same way.</p>
+<h2><a class="anchor" href="#processes" aria-label="Link to this section">#</a>Processes</h2>
+<p>Mini is an <a href="https://www.electronjs.org">Electron</a> application (castLabs' build, for Widevine) and follows Electron's <a href="https://www.electronjs.org/docs/latest/tutorial/process-model">process model</a>. Its processes form three layers: the application's main process, the windows, and the tabs' pages inside each window.</p>
+<figure class="arch-figure">
+  <svg class="arch-diagram" viewBox="0 0 880 500" role="img" aria-labelledby="arch-t arch-d">
+  <title id="arch-t">Mini's processes, in layers</title>
+  <desc id="arch-d">At the top, the application's main process. Under it, one window: its browser UI, the overlays above the page, and the tabs' pages, each with its preload script. Beside the window, the places window, one for the whole application, which the browser UI reaches directly over a MessagePort. Everything else passes through the main process over IPC.</desc>
+  <style>
+    .arch-diagram text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; fill: var(--ink); }
+    .arch-diagram .d-layer { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; fill: var(--muted); }
+    .arch-diagram .d-title { font-size: 15px; font-weight: 600; }
+    .arch-diagram .d-small { font-size: 13px; font-weight: 600; }
+    .arch-diagram .d-note { font-size: 12px; fill: var(--muted); }
+    .arch-diagram .d-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; fill: var(--muted); }
+    .arch-diagram .d-pill { font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; fill: var(--muted); }
+    .arch-diagram .d-solid { fill: var(--ground); stroke: var(--faint); stroke-width: 1.2; }
+    .arch-diagram .d-soft { fill: var(--card); stroke: var(--hairline); stroke-width: 1; }
+    .arch-diagram .d-inner { fill: var(--wash); stroke: none; }
+    .arch-diagram .d-frame { fill: none; stroke: var(--faint); stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .arch-diagram .d-ghost { fill: none; stroke: var(--hairline); stroke-width: 1; stroke-dasharray: 4 4; }
+    .arch-diagram .d-rule { stroke: var(--hairline); stroke-width: 1; }
+    .arch-diagram .d-wire { stroke: var(--faint); stroke-width: 1.4; fill: none; }
+    .arch-diagram .d-port { stroke: var(--faint); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+    .arch-diagram .d-pillbg { fill: var(--ground); stroke: var(--hairline); }
+  </style>
+
+  <!-- the layers, named down the left -->
+  <text class="d-layer" x="20" y="66">APPLICATION</text>
+  <text class="d-layer" x="20" y="223">WINDOWS</text>
+  <text class="d-layer" x="20" y="406">TABS</text>
+  <line class="d-rule" x1="20" y1="126" x2="120" y2="126"/>
+  <line class="d-rule" x1="20" y1="338" x2="120" y2="338"/>
+
+  <!-- application: the main process -->
+  <rect class="d-solid" x="150" y="22" width="710" height="80" rx="14"/>
+  <text class="d-title" x="174" y="52">Main process</text>
+  <text class="d-code" x="836" y="52" text-anchor="end">main/</text>
+  <text class="d-note" x="174" y="78">Windows and every page's view · menus · downloads · permissions · content blocking · settings · updates</text>
+
+  <!-- from main, over IPC: into each window, and to places -->
+  <path class="d-wire" d="M385 102 V150"/>
+  <path class="d-wire" d="M782 102 V186"/>
+  <rect class="d-pillbg" x="397" y="116" width="44" height="20" rx="10"/>
+  <text class="d-pill" x="419" y="130" text-anchor="middle">IPC</text>
+  <rect class="d-pillbg" x="794" y="134" width="44" height="20" rx="10"/>
+  <text class="d-pill" x="816" y="148" text-anchor="middle">IPC</text>
+
+  <!-- a window, one of each -->
+  <rect class="d-frame" x="150" y="150" width="470" height="332" rx="18"/>
+  <text class="d-note" x="170" y="172">Window</text>
+  <text class="d-note" x="600" y="172" text-anchor="end">one per window</text>
+
+  <rect class="d-solid" x="170" y="186" width="430" height="66" rx="12"/>
+  <text class="d-small" x="190" y="212">Browser UI</text>
+  <text class="d-code" x="580" y="212" text-anchor="end">index.html, js/</text>
+  <text class="d-note" x="190" y="235">Tabs, the address field, tasks, suggestions</text>
+
+  <rect class="d-soft" x="170" y="266" width="430" height="58" rx="12"/>
+  <text class="d-small" x="190" y="291">Overlays</text>
+  <text class="d-code" x="580" y="291" text-anchor="end">pages/</text>
+  <text class="d-note" x="190" y="311">Dialogs, tooltips, toasts, find bar, above the page</text>
+
+  <!-- the tabs' pages: sandboxed views, each with its preload -->
+  <rect class="d-solid" x="170" y="346" width="132" height="116" rx="12"/>
+  <text class="d-small" x="186" y="370">Page</text>
+  <text class="d-note" x="186" y="389">sandboxed</text>
+  <rect class="d-inner" x="182" y="404" width="108" height="44" rx="8"/>
+  <text class="d-note" x="194" y="422">preload</text>
+  <text class="d-code" x="194" y="439">js/preload/</text>
+
+  <rect class="d-solid" x="319" y="346" width="132" height="116" rx="12"/>
+  <text class="d-small" x="335" y="370">Page</text>
+  <text class="d-note" x="335" y="389">sandboxed</text>
+  <rect class="d-inner" x="331" y="404" width="108" height="44" rx="8"/>
+  <text class="d-note" x="343" y="422">preload</text>
+  <text class="d-code" x="343" y="439">js/preload/</text>
+
+  <rect class="d-ghost" x="468" y="346" width="132" height="116" rx="12"/>
+  <text class="d-note" x="534" y="401" text-anchor="middle">one per tab</text>
+  <text class="d-note" x="534" y="418" text-anchor="middle">…</text>
+
+  <!-- places: hidden, one for the whole app -->
+  <rect class="d-soft" x="704" y="186" width="156" height="138" rx="14"/>
+  <text class="d-small" x="722" y="212">Places</text>
+  <text class="d-note" x="722" y="231">hidden, one per app</text>
+  <text class="d-note" x="722" y="260">History and</text>
+  <text class="d-note" x="722" y="277">bookmarks</text>
+  <text class="d-code" x="722" y="306">js/places/</text>
+
+  <!-- each window's UI reaches places directly -->
+  <path class="d-port" d="M600 219 H704"/>
+  <text class="d-pill" x="662" y="208" text-anchor="middle" style="font-size:9.5px;letter-spacing:0.02em">MessagePort</text>
+</svg>
+  <figcaption><strong>Figure 1.</strong> Mini's processes, in layers. The main process talks to each window and to the places window over IPC; each window's UI also reaches the places window directly, over a <code>MessagePort</code>. Overlays sit above the page in the window.</figcaption>
+</figure>
+<div class="arch-procs">
+<div class="arch-proc wide"><p class="arch-proc-name"><strong>Main</strong><code>main/</code></p><p>Opens windows, builds the application menu and owns every page's view. It routes messages between the other processes, filters network requests for content blocking, handles downloads and permission requests, writes the settings file and checks for updates. It has access to Node.js and draws no interface of its own.</p></div>
+<div class="arch-proc"><p class="arch-proc-name"><strong>Browser UI</strong><code>index.html, js/</code></p><p>One renderer per window. It draws the tabs, the address field, tasks, suggestions and the download bar. It has full Node.js access, so it must never display untrusted content.</p></div>
+<div class="arch-proc"><p class="arch-proc-name"><strong>Pages</strong><code>js/preload/</code></p><p>One sandboxed <code>WebContentsView</code> per tab, without Node.js. A preload script (<code>dist/preload.js</code>) runs on every page load: it extracts the page's text for history search, detects pages suitable for reader view, fills passwords and passkeys, and runs user scripts and translation.</p></div>
+<div class="arch-proc"><p class="arch-proc-name"><strong>Places</strong><code>js/places/</code></p><p>A hidden window, started by the main process, that holds the history and bookmarks database (IndexedDB, through Dexie) and answers searches. Each window's UI talks to it over a <code>MessagePort</code>.</p></div>
+<div class="arch-proc"><p class="arch-proc-name"><strong>Overlays</strong><code>pages/</code></p><p>Dialogs, tooltips, toasts, the find bar and Split View's controls. Each is one of Mini's own pages in a transparent view laid over the window, so it can appear above the page (<code>main/miniDialog.js</code>).</p></div>
+</div>
+<p>Processes communicate over <a href="https://www.electronjs.org/docs/latest/tutorial/ipc">IPC</a>. The browser UI and the pages never communicate directly: an address typed in the UI is sent through the main process to the page, and the page's title returns the same way.</p>
 </section>
 
         <section id="entry-points">
 <h2><a class="anchor" href="#entry-points" aria-label="Link to this section">#</a>Entry points</h2>
-<ul><li><strong>Main</strong>: <code>main.build.js</code>, the files listed in <code>scripts/buildMain.js</code> joined in order into one script. They share one scope, so any of them can use another's top-level names (<code>app</code>, <code>settings</code>, <code>windows</code>…) without <code>require</code>. <code>main/main.js</code> starts the app.</li><li><strong>Preload</strong>: <code>dist/preload.js</code>, joined the same way from the list in <code>scripts/buildPreload.js</code>.</li><li><strong>Browser UI</strong>: <code>index.html</code> loads <code>dist/bundle.js</code>, a browserify bundle of <code>js/default.js</code> and everything it requires (<code>scripts/buildBrowser.js</code>). Modules are required by path from <code>js/</code>, as in <code>require('navbar/tabBar.js')</code>. A few are globals, set up in <code>js/default.js</code>: <code>tasks</code>, <code>tabs</code>, <code>ipc</code>, <code>l</code>, <code>platformType</code>, <code>globalArgs</code>.</li><li><strong>Styles</strong>: <code>css/*.css</code>, joined into <code>dist/bundle.css</code> (<code>scripts/buildBrowserStyles.js</code>).</li><li><strong>Mini's own pages</strong>: <code>pages/&lt;name&gt;/index.html</code>, opened as <code>mini://&lt;name&gt;</code>. The short form becomes <code>mini://app/pages/&lt;name&gt;/index.html</code> (<code>js/util/urlParser.js</code>), which <code>main/miniInternalProtocol.js</code> serves. Old <code>min://</code> addresses still open.</li></ul>
-<p><code>bun run build</code> (<code>scripts/build.js</code>) builds all of these, with the strings and What's New, and only what changed.</p>
+<p>Each process is built from its own entry point. <code>bun run build</code> builds all of them, along with the strings and the What's New data, rebuilding only what has changed.</p>
+<div class="table"><table><thead><tr><th>Part</th><th>Built into</th><th>How</th></tr></thead><tbody>
+<tr><td>Main</td><td><code>main.build.js</code></td><td>The files listed in <code>scripts/buildMain.js</code>, concatenated in order. They share one scope, so each can use another's top-level names without <code>require</code>. <code>main/main.js</code> starts the application.</td></tr>
+<tr><td>Preload</td><td><code>dist/preload.js</code></td><td>Concatenated the same way, from the list in <code>scripts/buildPreload.js</code>.</td></tr>
+<tr><td>Browser UI</td><td><code>dist/bundle.js</code></td><td>A browserify bundle of <code>js/default.js</code> and its dependencies, required by path from <code>js/</code>. A few objects are global: <code>tasks</code>, <code>tabs</code>, <code>ipc</code> and <code>l</code>.</td></tr>
+<tr><td>Styles</td><td><code>dist/bundle.css</code></td><td>Every file in <code>css/</code>, concatenated.</td></tr>
+<tr><td>Internal pages</td><td><code>pages/&lt;name&gt;/</code></td><td>Opened as <code>mini://&lt;name&gt;</code> and served by <code>main/miniInternalProtocol.js</code>.</td></tr>
+</tbody></table></div>
 </section>
 
-        <section id="tabs-and-tasks">
-<h2><a class="anchor" href="#tabs-and-tasks" aria-label="Link to this section">#</a>Tabs and tasks</h2>
-<p><code>js/tabState/tab.js</code> and <code>js/tabState/task.js</code> hold the session. A task is a group of tabs; <code>tasks</code> is the list of them, and <code>tabs</code> the selected task's tabs. Both send events (<code>tab-updated</code>, <code>tab-selected</code>, <code>task-updated</code>…) that the rest of the UI listens to. <code>js/sessionRestore.js</code> saves them to <code>sessionRestore.json</code> and brings them back at launch.</p>
-</section>
+        <section id="modules">
+<h2><a class="anchor" href="#modules" aria-label="Link to this section">#</a>Modules</h2>
+<p>The modules most changes touch.</p>
+<h3 id="tabs-and-tasks">Tabs and tasks</h3>
+<p class="arch-where"><code>js/tabState/</code></p>
+<p>The session's state. A task is a group of tabs; <code>tasks</code> holds every task, and <code>tabs</code> the selected task's tabs. Both emit events (<code>tab-updated</code>, <code>tab-selected</code>, <code>task-updated</code>) that the rest of the interface listens to. <code>js/sessionRestore.js</code> saves them to <code>sessionRestore.json</code> and restores them at launch.</p>
+<h3 id="browser-ui">Browser UI</h3>
+<p class="arch-where"><code>js/browserUI.js</code></p>
+<p>Common actions: adding, closing and switching tabs and tasks, and opening pages. The best place to start when tracing what a click does.</p>
+<h3 id="webviews">Webviews</h3>
+<p class="arch-where"><code>js/webviews.js, main/viewManager.js</code></p>
+<p>Manages the pages' views, one <code>WebContentsView</code> per tab. Views are drawn above the interface, so when the UI needs to cover a page (the address field's suggestions, a dialog), it sets the page back behind a blurred backdrop.</p><table class="arch-api"><tbody><tr><td><code>webviews.callAsync(tabId, method, args)</code></td><td>Calls a method on the page's <code>webContents</code>.</td></tr><tr><td><code>webviews.bindEvent(event, fn)</code></td><td>Listens to the page's events.</td></tr><tr><td><code>webviews.bindIPC(name, fn)</code></td><td>Receives messages from the page's preload.</td></tr><tr><td><code>webviews.requestBackdrop(reason)</code></td><td>Blurs the page and raises the UI above it.</td></tr></tbody></table>
+<h3 id="settings">Settings</h3>
+<p class="arch-where"><code>js/util/settings/</code></p>
+<p>The same interface in every process. Only the main process writes <code>settings.json</code>, so concurrent writes cannot corrupt it; the UI and internal pages send their changes to it over IPC.</p><table class="arch-api"><tbody><tr><td><code>settings.get(name)</code></td><td>Returns the current value.</td></tr><tr><td><code>settings.set(name, value)</code></td><td>Changes it everywhere.</td></tr><tr><td><code>settings.listen(name, fn)</code></td><td>Calls <code>fn</code> now and after every change. Preferred, as changes then apply without a restart.</td></tr></tbody></table>
+<h3 id="strings">Strings</h3>
+<p class="arch-where"><code>localization/languages/</code></p>
+<p>All text, one file per language. <code>en-US.json</code> is the source; a string missing from a language is shown in English.</p><table class="arch-api"><tbody><tr><td><code>l('name')</code></td><td>Returns a string, in code.</td></tr><tr><td><code>data-string</code></td><td>Sets an element's text, in HTML.</td></tr><tr><td><code>data-label</code></td><td>Sets an element's tooltip and accessible name.</td></tr></tbody></table>
+<h3 id="suggestions">Suggestions</h3>
+<p class="arch-where"><code>js/searchbar/</code></p>
+<p>The suggestions under the address field. Each source (history and bookmarks, search suggestions, open tabs, bangs) is a plugin registered with <code>searchbarPlugins.js</code>.</p>
+<h3 id="places">History and bookmarks</h3>
+<p class="arch-where"><code>js/places/</code></p>
+<p><code>places.js</code> sends the places window each visited page with its extracted text, along with bookmarks and searches. <code>fullTextSearch.js</code> and <code>tagIndex.js</code> answer them.</p>
+<h3 id="shortcuts">Keyboard shortcuts</h3>
+<p class="arch-where"><code>js/util/keyMap.js</code></p>
+<p>Each action's default keys, overridden by the user's own in Settings › Keyboard. <code>js/defaultKeybindings.js</code> attaches the actions, and <code>main/menu.js</code> shows the same keys in the application menu.</p>
 
-        <section id="browser-ui">
-<h2><a class="anchor" href="#browser-ui" aria-label="Link to this section">#</a>Browser UI</h2>
-<p><code>js/browserUI.js</code> does the common actions: adding, closing and switching tabs and tasks, and opening a page in a new tab. It calls into <code>webviews</code>, the tab bar and the tab state. Start here to see what a click does.</p>
-</section>
-
-        <section id="webviews">
-<h2><a class="anchor" href="#webviews" aria-label="Link to this section">#</a>Webviews</h2>
-<p><code>js/webviews.js</code> in the UI and <code>main/viewManager.js</code> in the main process manage the pages' views, one <code>WebContentsView</code> per tab.</p>
-<ul><li><code>webviews.callAsync(tabId, method, args, callback)</code> calls a method on a page's <code>webContents</code>.</li><li><code>webviews.bindEvent(event, fn)</code> listens to its events.</li><li><code>webviews.bindIPC(name, fn)</code> hears messages from its preload.</li></ul>
-<p>Views are drawn above the UI. When the UI needs to cover the page (the address field's suggestions, a dialog), it calls <code>webviews.requestBackdrop(reason)</code>: the page stays live but blurred, and the UI is raised over it. <code>webviews.releaseBackdrop(reason)</code> brings it back. <code>webviews.partitionForTab</code> decides where a tab's cookies live: the shared store, a signed-out task's own, or a private tab's, kept only in memory.</p>
-</section>
-
-        <section id="settings">
-<h2><a class="anchor" href="#settings" aria-label="Link to this section">#</a>Settings</h2>
-<p><code>settings.get(name)</code>, <code>settings.set(name, value)</code> and <code>settings.listen(name, fn)</code>, the same in the main process, the UI and Mini's pages. Prefer <code>listen</code>: it runs at once and again on every change, so a change takes effect without a restart.</p>
-<p>Only the main process writes <code>settings.json</code> (<code>js/util/settings/settingsMain.js</code>), so two writers can never spoil it. The UI (<code>settings.js</code>) and Mini's pages (<code>settingsContent.js</code>) send their changes to it over IPC.</p>
-</section>
-
-        <section id="strings">
-<h2><a class="anchor" href="#strings" aria-label="Link to this section">#</a>Strings</h2>
-<p>Every piece of text is in <code>localization/languages/</code>, one file per language; <code>en-US.json</code> is the source, and a string a language doesn't have is shown in English. Code calls <code>l('stringName')</code>.</p>
-<p>In HTML, <code>data-string</code> sets an element's text, <code>data-label</code> its tooltip and accessible name, and <code>data-value</code> its value, once, as the page loads. A string holding HTML is written <code>{ "unsafeHTML": "…" }</code> and needs <code>data-allowHTML</code> on its element. The build joins the languages into <code>dist/localization.build.js</code>, which every page loads.</p>
-</section>
-
-        <section id="suggestions">
-<h2><a class="anchor" href="#suggestions" aria-label="Link to this section">#</a>Suggestions</h2>
-<p><code>js/searchbar/</code> shows what's under the address field as you type. Each source is a plugin registered with <code>searchbarPlugins.js</code>: history and bookmarks (<code>placesPlugin.js</code>), search suggestions, open tabs, bangs and more.</p>
-</section>
-
-        <section id="places">
-<h2><a class="anchor" href="#places" aria-label="Link to this section">#</a>History and bookmarks</h2>
-<p><code>js/places/places.js</code> sends the places window what to remember (each page, with the text the preload read from it), bookmarks, and searches. <code>placesService.js</code> keeps the database there, with <code>fullTextSearch.js</code> for searching pages' words and <code>tagIndex.js</code> for bookmark tags.</p>
-</section>
-
-        <section id="shortcuts">
-<h2><a class="anchor" href="#shortcuts" aria-label="Link to this section">#</a>Keyboard shortcuts</h2>
-<p><code>js/util/keyMap.js</code> lists each action's default keys, and what you change in Settings › Keyboard overrides them. <code>js/defaultKeybindings.js</code> attaches the actions, and <code>main/menu.js</code> shows the same keys in the app menu.</p>
 </section>
 
         <section id="windows">
 <h2><a class="anchor" href="#windows" aria-label="Link to this section">#</a>Windows</h2>
-<p>Each window has its own UI process, and a task belongs to one window at a time, through its <code>selectedInWindow</code>. The pages' views live in the main process rather than in a window, so a tab moved to another window keeps its page and doesn't reload.</p>
-<p><code>js/tabState/windowSync.js</code> sends each change to tabs and tasks on to the other windows, so <code>tasks</code> is the same in all of them, a moment later.</p>
+<p>Each window has its own UI process. A task belongs to one window at a time, recorded in its <code>selectedInWindow</code> property.</p>
+<p>Pages' views are held by the main process rather than by a window, so a tab moved to another window keeps its page and does not reload. <code>js/tabState/windowSync.js</code> forwards every change to tabs and tasks to the other windows, so <code>tasks</code> is consistent across all of them after a short delay.</p>
 </section>
 
         <section id="building">
-<h2><a class="anchor" href="#building" aria-label="Link to this section">#</a>Building and packaging</h2>
-<ul><li><code>bun run start</code> builds, watches for changes (<code>scripts/watch.js</code>) and runs Mini in development mode, with a profile of its own. See <a href="../#building-from-source">Building from source</a>.</li><li><code>bun run buildMacArm</code>, <code>buildMacIntel</code>, <code>buildWindows</code>, <code>buildDebian</code>, <code>buildRedhat</code> and <code>buildAppImage</code> package it with electron-builder (<code>scripts/createPackage.js</code>).</li><li>The packaged app's scripts have their comments and whitespace removed (<code>scripts/stripPackage.js</code>), and Mac builds are signed and notarized (<code>scripts/signMac.js</code>).</li><li><code>bun run release</code> makes a release from <code>CHANGELOG.md</code>. Pushing its tag builds and publishes it, and Mini updates itself from GitHub Releases (<code>main/miniUpdater.js</code>).</li></ul>
+<h2><a class="anchor" href="#building" aria-label="Link to this section">#</a>Building and releasing</h2>
+<ol>
+<li><strong>Development.</strong> <code>bun run start</code> builds Mini, watches for changes and runs it in development mode, with a separate profile. See <a href="../#building-from-source">Building from source</a>.</li>
+<li><strong>Packaging.</strong> <code>bun run buildMacArm</code>, <code>buildMacIntel</code>, <code>buildWindows</code>, <code>buildDebian</code>, <code>buildRedhat</code> and <code>buildAppImage</code> package it with electron-builder (<code>scripts/createPackage.js</code>). Packaged scripts are stripped of comments, and Mac builds are signed and notarized.</li>
+<li><strong>Releasing.</strong> <code>bun run release</code> turns the changelog's Unreleased section into a version and tags it. Pushing the tag builds and publishes the release, and installed copies update from GitHub Releases (<code>main/miniUpdater.js</code>).</li>
+</ol>
 </section>
 
         <section id="folders">
 <h2><a class="anchor" href="#folders" aria-label="Link to this section">#</a>Folders</h2>
-<div class="table"><table><thead><tr><th>Where</th><th>What</th></tr></thead><tbody><tr><td><code>main/</code></td><td>The main process.</td></tr><tr><td><code>js/</code></td><td>The browser UI. <code>js/navbar/</code> the tab bar and what's in it; <code>js/preload/</code> what runs in pages; <code>js/util/</code> shared helpers.</td></tr><tr><td><code>css/</code></td><td>The browser UI's styles.</td></tr><tr><td><code>pages/</code></td><td>Mini's own pages (<code>mini://…</code>) and the overlays'.</td></tr><tr><td><code>reader/</code></td><td>Reader view.</td></tr><tr><td><code>localization/</code></td><td>Every piece of text, one file per language.</td></tr><tr><td><code>ext/</code></td><td>Third-party code and data Mini includes: filter lists, Readability, the icon font, public suffixes.</td></tr><tr><td><code>scripts/</code></td><td>Building, packaging and releasing.</td></tr><tr><td><code>resources/</code>, <code>icons/</code></td><td>Packaging files and the app's icons.</td></tr><tr><td><code>dist/</code></td><td>What the build makes (not in git).</td></tr></tbody></table></div>
-<p>To find the code behind something on screen, search <code>localization/languages/en-US.json</code> for its words, then search the code for that string's name.</p>
+<div class="table"><table><thead><tr><th>Folder</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>main/</code></td><td>The main process.</td></tr>
+<tr><td><code>js/</code></td><td>The browser UI. <code>js/navbar/</code> holds the tab bar, <code>js/preload/</code> the preload scripts, <code>js/util/</code> shared helpers.</td></tr>
+<tr><td><code>css/</code></td><td>The browser UI's styles.</td></tr>
+<tr><td><code>pages/</code></td><td>Internal pages (<code>mini://</code>) and the overlays.</td></tr>
+<tr><td><code>reader/</code></td><td>Reader view.</td></tr>
+<tr><td><code>localization/</code></td><td>Strings, one file per language.</td></tr>
+<tr><td><code>ext/</code></td><td>Bundled third-party code and data: filter lists, Readability, the icon font, public suffixes.</td></tr>
+<tr><td><code>scripts/</code></td><td>Build, packaging and release scripts.</td></tr>
+<tr><td><code>resources/</code>, <code>icons/</code></td><td>Packaging resources and application icons.</td></tr>
+</tbody></table></div>
+<p>To find the code behind something on screen, search <code>en-US.json</code> for its text, then search the code for that string's name.</p>
 </section>
 
         <section id="contributing">
 <h2><a class="anchor" href="#contributing" aria-label="Link to this section">#</a>Contributing</h2>
-<p>Changes and translations are welcome. <a href="https://github.com/minie-labs/mini/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> says how to send one. Mini is built on <a href="https://github.com/minbrowser/min">Min</a>, whose <a href="https://github.com/minbrowser/min/wiki/Architecture">architecture</a> this follows, and is licensed under the <a href="https://github.com/minie-labs/mini/blob/main/LICENSE.txt">Apache License 2.0</a>.</p>
+<p>Changes and translations are welcome; <a href="https://github.com/minie-labs/mini/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> describes how to submit them. Mini is built on <a href="https://github.com/minbrowser/min">Min</a>, whose <a href="https://github.com/minbrowser/min/wiki/Architecture">architecture</a> this page follows, and is licensed under the <a href="https://github.com/minie-labs/mini/blob/main/LICENSE.txt">Apache License 2.0</a>.</p>
 </section>
 
         <div class="doc-end">
@@ -167,7 +258,7 @@
 
   <footer>
     <div class="wrap">
-      <span>Mini is built on <a href="https://github.com/minbrowser/min">Min</a>, and like it is open source under the Apache License 2.0.</span>
+      <span>Mini is free and open source, licensed under the <a href="https://github.com/minie-labs/mini/blob/main/LICENSE.txt">Apache License 2.0</a>.</span>
       <nav>
         <a href="../../">Home</a>
         <a href="../../releases/">Release notes</a>

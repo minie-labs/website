@@ -1664,6 +1664,136 @@ html:has(.guide-page) {
 }
 
 /*
+The architecture page (guide/architecture): a plain document in the guide's layout. One figure, framed by a
+hairline, with a numbered caption; the processes as minimal cards (a hairline, a name and its folder, no fill);
+each module a heading with its folder under it, and a small table of its functions where it has them.
+*/
+.arch-crumb {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.arch-crumb:hover {
+  color: var(--ink);
+}
+
+.arch-figure {
+  margin: 26px 0 28px;
+}
+
+.arch-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 22px 20px 14px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 0.8px var(--hairline);
+}
+
+.arch-figure figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.arch-figure figcaption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.arch-procs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.arch-proc {
+  padding: 14px 16px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 0.8px var(--hairline);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.arch-proc.wide {
+  grid-column: 1 / -1;
+}
+
+.arch .arch-proc p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.arch .arch-proc .arch-proc-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.arch-proc-name code,
+.arch-where code {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.arch h3 + .arch-where {
+  margin: -6px 0 8px;
+  font-size: 15px;
+}
+
+.arch-api {
+  width: 100%;
+  margin: 4px 0 18px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.arch .arch-api td {
+  padding: 9px 0;
+  border-top: 0.8px solid var(--hairline);
+  vertical-align: baseline;
+}
+
+.arch .arch-api tr:last-child td {
+  border-bottom: 0.8px solid var(--hairline);
+}
+
+.arch .arch-api td:first-child {
+  width: 48%;
+  padding-right: 18px;
+  white-space: normal;
+}
+
+.arch .arch-api tbody tr:hover td {
+  background: none;
+}
+
+/* a table's file names kept whole: the column takes their width, the last column the rest */
+.arch .table th,
+.arch .table td:not(:last-child) code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 640px) {
+  .arch-procs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
 Motion. One easing for everything that arrives (quick to start, long to settle, as Mini's own panels move), and
 nothing of it for anyone who has asked their system for less motion: then every page is simply there.
 - Between pages: the bar stays where it is, the page under it fades across and rises a little (the browser's
