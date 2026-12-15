@@ -1663,14 +1663,6 @@ html:has(.guide-page) {
   height: auto;
 }
 
-/* a page of the guide with no cards under its title (guide/architecture): the title and its line start where the
-   text does, beside the contents, so the page reads down one edge */
-@media (min-width: 961px) {
-  .guide-head:not(:has(.guide-cards)) {
-    padding-left: calc(var(--toc-width) + 56px);
-  }
-}
-
 /*
 Motion. One easing for everything that arrives (quick to start, long to settle, as Mini's own panels move), and
 nothing of it for anyone who has asked their system for less motion: then every page is simply there.
