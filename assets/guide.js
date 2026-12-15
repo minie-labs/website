@@ -78,16 +78,39 @@ it, and copy what's in a code block. Without this script the guide is a page of 
       }
     }
   }
+  /*
+  The contents' height, beside the text: the window's, less the bar, and as the guide's end comes up (the footer
+  under it), only what's left above that end. A sticky box can't go past the end of what it's in, so one left
+  its full height was pushed up there, its top out of sight, and couldn't be scrolled back to its start until
+  the page was. Shorter instead, it keeps its top under the bar and scrolls all the way, at the very bottom too.
+  */
+  const guide = toc.parentElement
+  function fit () {
+    if (narrow.matches) {
+      toc.style.maxHeight = ''
+      return
+    }
+    const top = parseFloat(getComputedStyle(toc).top) || 0
+    const end = guide.getBoundingClientRect().bottom - parseFloat(getComputedStyle(guide).paddingBottom)
+    toc.style.maxHeight = Math.max(160, Math.min(window.innerHeight - top - 20, end - top)) + 'px'
+  }
+  narrow.addEventListener('change', fit)
+
   let queued = false
   window.addEventListener('scroll', function () {
     if (queued) return
     queued = true
     requestAnimationFrame(function () {
       queued = false
+      fit()
       mark()
     })
   }, { passive: true })
-  window.addEventListener('resize', mark)
+  window.addEventListener('resize', function () {
+    fit()
+    mark()
+  })
+  fit()
   mark()
 
   // a section reached by its link: marked for a moment; on a phone, the contents fold away
@@ -121,7 +144,8 @@ it, and copy what's in a code block. Without this script the guide is a page of 
         } else if (a.classList.contains('sub')) {
           hit = a.textContent.toLowerCase().includes(q)
         } else {
-          hit = words.get(id).includes(q)
+          // a link to another page (the architecture) is found by its own title
+          hit = (words.get(id) || a.textContent.toLowerCase()).includes(q)
         }
         a.hidden = !hit
         if (hit) shown++

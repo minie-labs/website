@@ -87,6 +87,7 @@
             <div class="toc-group"><p>For developers</p>
             <a href="#building-from-source">Building from source</a>
             <a href="#how-the-code-is-laid-out">How the code is laid out</a>
+            <a href="architecture/">Architecture</a>
             </div>
             <p class="toc-none" hidden>Nothing by that name.</p>
           </nav>
@@ -328,7 +329,7 @@ bun run buildRedhat        # Fedora / Red Hat</code></pre></div>
 
         <section id="how-the-code-is-laid-out">
 <h2><a class="anchor" href="#how-the-code-is-laid-out" aria-label="Link to this section">#</a>How the code is laid out</h2>
-<p>Mini is an <a href="https://www.electronjs.org">Electron</a> app. The parts:</p>
+<p>Mini is an <a href="https://www.electronjs.org">Electron</a> app. The parts are below; how they fit together (its processes, modules and windows) is on its own page, <a href="architecture/">Architecture</a>.</p>
 <div class="table"><table><thead><tr><th>Where</th><th>What</th></tr></thead><tbody><tr><td><code>main/</code></td><td>The main process: windows, the page views, menus, downloads, extensions, the updater (<code>miniUpdater.js</code>), Mini's own dialogs and the <code>mini://</code> protocol. Bundled into <code>main.build.js</code>.</td></tr><tr><td><code>js/</code></td><td>The browser UI, the page behind every window that draws the tabs, the address field and the popovers. Bundled into <code>dist/bundle.js</code>.</td></tr><tr><td><code>js/navbar/</code></td><td>The tab bar and everything in it: tabs, the bookmarks, extensions and downloads popovers, the update card.</td></tr><tr><td><code>js/preload/</code></td><td>What runs inside web pages: password fill, reader detection, translation, and the bridges for Mini's own pages.</td></tr><tr><td><code>pages/</code></td><td>Mini's own pages: Settings, Bookmarks, History, Downloads, the new tab page and more.</td></tr><tr><td><code>css/</code></td><td>The browser UI's styles.</td></tr><tr><td><code>localization/</code></td><td>Every piece of text, in each language; <code>en-US.json</code> is the source.</td></tr><tr><td><code>scripts/</code></td><td>Building and packaging.</td></tr><tr><td><code>ext/</code></td><td>Third-party code and data Mini includes: filter lists, icons, translation models.</td></tr></tbody></table></div>
 <p>To change a piece of text, edit <code>localization/languages/en-US.json</code>. Icons are drawn with <a href="https://hugeicons.com">Hugeicons</a> (see <a href="https://github.com/minie-labs/mini/blob/main/NOTICE">NOTICE</a>); <code>scripts/buildIcons.mjs</code> turns them into Mini's icon set.</p>
 <p>Mini is built on <a href="https://github.com/minbrowser/min">Min</a> and licensed under the <a href="https://github.com/minie-labs/mini/blob/main/LICENSE.txt">Apache License 2.0</a>.</p>
@@ -355,5 +356,6 @@ bun run buildRedhat        # Fedora / Red Hat</code></pre></div>
   </footer>
 
   <script src="../assets/guide.js"></script>
+  <script src="../assets/motion.js"></script>
 </body>
 </html>

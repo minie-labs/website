@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" role="img" aria-labelledby="t d">
+  <title id="t">Mini's processes</title>
+  <desc id="d">The main process at the top, connected over IPC to four below it: pages (one per tab, sandboxed), the browser UI (one per window), the hidden places window, and the overlays. The browser UI also talks to the places window directly over a MessagePort.</desc>
+  <style>
+    svg { --ink: #171717; --muted: #737373; --box: #f6f6f6; --main: #ffffff; --line: #b5b5b5; --edge: #e0e0e0; }
+    @media (prefers-color-scheme: dark) {
+      svg { --ink: #ededed; --muted: #949494; --box: #242424; --main: #2c2c2c; --line: #5c5c5c; --edge: #363636; }
+    }
+    text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; fill: var(--ink); }
+    .title { font-size: 17px; font-weight: 600; }
+    .note { font-size: 12.5px; fill: var(--muted); }
+    .body { font-size: 13px; }
+    .code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; fill: var(--muted); }
+    .label { font-size: 12px; font-weight: 600; fill: var(--muted); letter-spacing: 0.04em; }
+    .box { fill: var(--box); stroke: var(--edge); stroke-width: 1; }
+    .main { fill: var(--main); stroke: var(--line); stroke-width: 1.5; }
+    .wire { stroke: var(--line); stroke-width: 1.5; fill: none; }
+    .port { stroke: var(--line); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+    .pill { fill: var(--main); stroke: var(--edge); }
+  </style>
+
+  <!-- wires, under the boxes -->
+  <path class="wire" d="M300 140 V185 H116 V240"/>
+  <path class="wire" d="M332 140 V240"/>
+  <path class="wire" d="M548 140 V240"/>
+  <path class="wire" d="M580 140 V185 H764 V240"/>
+  <rect class="pill" x="412" y="176" width="56" height="22" rx="11"/>
+  <text class="label" x="440" y="191.5" text-anchor="middle">IPC</text>
+
+  <!-- the main process -->
+  <rect class="main" x="200" y="20" width="480" height="120" rx="14"/>
+  <text class="title" x="440" y="52" text-anchor="middle">Main process</text>
+  <text class="code" x="440" y="72" text-anchor="middle">main/ → main.build.js</text>
+  <text class="body" x="440" y="98" text-anchor="middle">Windows, menus and every page's view</text>
+  <text class="body" x="440" y="118" text-anchor="middle">Downloads, permissions, blocking, settings file, updates</text>
+
+  <!-- pages -->
+  <rect class="box" x="20" y="240" width="192" height="130" rx="14"/>
+  <text class="title" x="116" y="270" text-anchor="middle">Pages</text>
+  <text class="note" x="116" y="290" text-anchor="middle">one per tab, sandboxed</text>
+  <text class="code" x="116" y="316" text-anchor="middle">js/preload/</text>
+  <text class="body" x="116" y="340" text-anchor="middle">The site, plus a preload</text>
+  <text class="body" x="116" y="358" text-anchor="middle">script. No Node.js.</text>
+
+  <!-- browser UI -->
+  <rect class="box" x="236" y="240" width="192" height="130" rx="14"/>
+  <text class="title" x="332" y="270" text-anchor="middle">Browser UI</text>
+  <text class="note" x="332" y="290" text-anchor="middle">one per window</text>
+  <text class="code" x="332" y="316" text-anchor="middle">index.html, js/</text>
+  <text class="body" x="332" y="340" text-anchor="middle">Tabs, the address field,</text>
+  <text class="body" x="332" y="358" text-anchor="middle">tasks, suggestions</text>
+
+  <!-- places -->
+  <rect class="box" x="452" y="240" width="192" height="130" rx="14"/>
+  <text class="title" x="548" y="270" text-anchor="middle">Places</text>
+  <text class="note" x="548" y="290" text-anchor="middle">a hidden window</text>
+  <text class="code" x="548" y="316" text-anchor="middle">js/places/</text>
+  <text class="body" x="548" y="340" text-anchor="middle">History and bookmarks,</text>
+  <text class="body" x="548" y="358" text-anchor="middle">and searching them</text>
+
+  <!-- overlays -->
+  <rect class="box" x="668" y="240" width="192" height="130" rx="14"/>
+  <text class="title" x="764" y="270" text-anchor="middle">Overlays</text>
+  <text class="note" x="764" y="290" text-anchor="middle">views over the window</text>
+  <text class="code" x="764" y="316" text-anchor="middle">pages/</text>
+  <text class="body" x="764" y="340" text-anchor="middle">Dialogs, tooltips, toasts,</text>
+  <text class="body" x="764" y="358" text-anchor="middle">find bar, Split View</text>
+
+  <!-- the UI and places talk directly -->
+  <path class="port" d="M332 370 V398 H548 V370"/>
+  <rect class="pill" x="391" y="387" width="98" height="22" rx="11"/>
+  <text class="label" x="440" y="402.5" text-anchor="middle">MessagePort</text>
+</svg>
