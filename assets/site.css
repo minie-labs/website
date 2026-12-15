@@ -1663,59 +1663,11 @@ html:has(.guide-page) {
   height: auto;
 }
 
-/*
-Reading: the guide's text in Charter, a serif made for reading on screens (built into macOS and iOS; Sitka Text,
-Windows' reading face, elsewhere, then Noto Serif and Georgia), larger, in a column about 70 characters wide,
-lines kept from ending on a lone word. Headings, tables, code and the controls keep the interface's own fonts.
-*/
-:root {
-  --sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --reading: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, "Noto Serif", Georgia, serif;
-}
-
-.doc {
-  max-width: 680px;
-  font-family: var(--reading);
-  font-size: 18px;
-  line-height: 1.6;
-  font-kerning: normal;
-  font-variant-numeric: oldstyle-nums proportional-nums;
-}
-
-.doc p,
-.doc li {
-  text-wrap: pretty;
-}
-
-.doc h2,
-.doc h3,
-.doc .part,
-.doc .table,
-.doc .doc-end,
-.doc kbd,
-.doc .copy {
-  font-family: var(--sans);
-  font-variant-numeric: normal;
-}
-
-.doc .table {
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.doc code {
-  font-variant-numeric: normal;
-}
-
 /* a page of the guide with no cards under its title (guide/architecture): the title and its line start where the
    text does, beside the contents, so the page reads down one edge */
 @media (min-width: 961px) {
   .guide-head:not(:has(.guide-cards)) {
     padding-left: calc(var(--toc-width) + 56px);
-  }
-
-  .guide-head:not(:has(.guide-cards)) .lede {
-    max-width: 680px;
   }
 }
 
